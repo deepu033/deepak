@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - EventHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link active"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <h1><i class="fas fa-chart-line"></i> Reports & Analytics</h1>
+                    <p>Comprehensive insights and analytics for better decision-making</p>
+                </div>
+                <button class="btn btn-primary btn-large" onclick="generateReport()">
+                    <i class="fas fa-sync"></i> Refresh Reports
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reports Section -->
+    <section class="section">
+        <div class="container">
+            <div class="report-filters">
+                <div class="filter-group">
+                    <label>Filter by Event:</label>
+                    <select id="reportEventFilter" class="filter-select event-selector" onchange="generateReport()">
+                        <option value="all">All Events</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Financial Reports -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-money-bill-wave"></i> Financial Overview</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Income vs Expenses</h3>
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Income Sources</h3>
+                        <canvas id="incomeSourcesChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Expense Categories</h3>
+                        <canvas id="expenseCategoriesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crowd Analytics -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-users"></i> Crowd Analytics</h2>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Entries by Event</h3>
+                        <canvas id="crowdChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Entry Timeline</h3>
+                        <canvas id="entryTimelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Summary -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-calendar-check"></i> Event Summary</h2>
+                </div>
+                <div id="eventSummary" class="event-summary-grid"></div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="report-section">
+                <div class="report-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Key Metrics</h2>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-calendar"></i></div>
+                        <div class="metric-content">
+                            <h3 id="metricTotalEvents">0</h3>
+                            <p>Total Events</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="metric-content">
+                            <h3 id="metricTotalRevenue">₹0</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-users"></i></div>
+                        <div class="metric-content">
+                            <h3 id="metricTotalAttendees">0</h3>
+                            <p>Total Attendees</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon"><i class="fas fa-handshake"></i></div>
+                        <div class="metric-content">
+                            <h3 id="metricTotalSponsors">0</h3>
+                            <p>Active Sponsors</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="reports.js"></script>
+    <script>
+        if (typeof Auth !== 'undefined' && Auth.requireAuth()) {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+        }
+        document.getElementById('userInfo').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+        document.addEventListener('click', function() {
+            document.getElementById('userDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - EventHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link active"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <h1><i class="fas fa-calendar-check"></i> Event Management</h1>
+                    <p>Create, manage, and track all your college events in one place</p>
+                </div>
+                <button class="btn btn-primary btn-large" onclick="openEventModal()">
+                    <i class="fas fa-plus"></i> Add New Event
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-controls">
+                <div class="filter-group">
+                    <label>Filter Events:</label>
+                    <select id="eventFilter" class="filter-select" onchange="renderEvents()">
+                        <option value="all">All Events</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="past">Past</option>
+                        <option value="today">Today</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <input type="text" id="eventSearch" placeholder="Search events..." class="search-input" onkeyup="renderEvents()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <div>
+                        <h3 id="totalEventsCount">0</h3>
+                        <p>Total Events</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar-day"></i>
+                    <div>
+                        <h3 id="upcomingEventsCount">0</h3>
+                        <p>Upcoming</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-history"></i>
+                    <div>
+                        <h3 id="pastEventsCount">0</h3>
+                        <p>Past Events</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="eventsGrid" class="events-grid"></div>
+        </div>
+    </section>
+
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('eventModal')">&times;</span>
+            <h2><i class="fas fa-calendar-plus"></i> Add/Edit Event</h2>
+            <form id="eventForm" onsubmit="saveEvent(event)">
+                <input type="hidden" id="eventId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-heading"></i> Event Name</label>
+                        <input type="text" id="eventName" required placeholder="Enter event name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Organizer</label>
+                        <input type="text" id="eventOrganizer" required placeholder="Enter organizer name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Date</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Time</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-layer-group"></i> Category</label>
+                        <select id="eventCategory">
+                            <option value="hackathon">Hackathon</option>
+                            <option value="techfest">Tech Fest</option>
+                            <option value="culturalfest">Cultural Fest</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-flag"></i> Status</label>
+                        <select id="eventStatus">
+                            <option value="Planned">Planned</option>
+                            <option value="Registration Open">Registration Open</option>
+                            <option value="Ongoing">Ongoing</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Venue</label>
+                    <input type="text" id="eventVenue" required placeholder="Enter venue location">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Expected Attendees</label>
+                        <input type="number" id="eventCapacity" min="0" placeholder="e.g., 250">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Estimated Budget (₹)</label>
+                        <input type="number" id="eventBudget" min="0" step="0.01" placeholder="e.g., 50000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="eventDescription" rows="4" placeholder="Enter event description"></textarea>
+                </div>
+
+                <!-- Additional event detail fields -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-check"></i> Registration Deadline</label>
+                        <input type="date" id="eventRegDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-link"></i> Registration Link</label>
+                        <input type="url" id="eventRegLink" placeholder="https://">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie"></i> Contact Person</label>
+                        <input type="text" id="eventContactName" placeholder="Name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Contact Phone / Email</label>
+                        <input type="text" id="eventContactInfo" placeholder="Phone or email">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> Tags</label>
+                        <input type="text" id="eventTags" placeholder="Comma-separated tags e.g., AI, ML, Robotics">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-handshake"></i> Sponsors</label>
+                        <input type="text" id="eventSponsors" placeholder="Sponsor names (comma-separated)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> Poster / Image URL</label>
+                        <input type="url" id="eventPoster" placeholder="https://">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-video"></i> Mode</label>
+                        <select id="eventMode">
+                            <option value="Offline">Offline</option>
+                            <option value="Online">Online</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-tv"></i> Live Stream / Meeting Link</label>
+                    <input type="url" id="eventStreamLink" placeholder="https://">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-book"></i> Prerequisites / Notes</label>
+                    <textarea id="eventPrerequisites" rows="2" placeholder="E.g., bring laptop, prior registration required"></textarea>
+                </div>
+                <!-- End additional fields -->
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('eventModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="events.js"></script>
+    <script>
+        // Check authentication
+        if (typeof Auth !== 'undefined' && Auth.requireAuth()) {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+        }
+        
+        // Toggle user dropdown
+        document.getElementById('userInfo').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+        
+        document.addEventListener('click', function() {
+            document.getElementById('userDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

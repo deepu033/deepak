@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fund Transparency - EventHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link active"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <h1><i class="fas fa-shield-alt"></i> Fund Transparency</h1>
+                    <p>Complete transparency in fund collection and usage with detailed tracking</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-success" onclick="openFundModal('income')">
+                        <i class="fas fa-plus-circle"></i> Add Income
+                    </button>
+                    <button class="btn btn-danger" onclick="openFundModal('expense')">
+                        <i class="fas fa-minus-circle"></i> Add Expense
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Funds Summary -->
+    <section class="section">
+        <div class="container">
+            <div class="funds-summary">
+                <div class="summary-card income-card">
+                    <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div>
+                        <h3>Total Income</h3>
+                        <p class="amount" id="totalCollected">₹0</p>
+                        <span class="card-subtitle">From sponsors, stalls & college</span>
+                    </div>
+                </div>
+                <div class="summary-card expense-card">
+                    <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div>
+                        <h3>Total Expenses</h3>
+                        <p class="amount" id="totalExpenses">₹0</p>
+                        <span class="card-subtitle">All event-related expenses</span>
+                    </div>
+                </div>
+                <div class="summary-card balance-card">
+                    <div class="card-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div>
+                        <h3>Balance</h3>
+                        <p class="amount" id="balance">₹0</p>
+                        <span class="card-subtitle">Available funds</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="fundsChart"></canvas>
+            </div>
+
+            <div class="section-controls">
+                <div class="filter-group">
+                    <label>Filter:</label>
+                    <select id="fundFilter" class="filter-select" onchange="renderFunds()">
+                        <option value="all">All Transactions</option>
+                        <option value="income">Income Only</option>
+                        <option value="expense">Expenses Only</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <input type="text" id="fundSearch" placeholder="Search transactions..." class="search-input" onkeyup="renderFunds()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Source/Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fundsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fund Modal -->
+    <div id="fundModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('fundModal')">&times;</span>
+            <h2 id="fundModalTitle"><i class="fas fa-money-bill"></i> Add Income/Expense</h2>
+            <form id="fundForm" onsubmit="saveFund(event)">
+                <input type="hidden" id="fundId">
+                <input type="hidden" id="fundType">
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Date</label>
+                    <input type="date" id="fundDate" required>
+                </div>
+                <div class="form-group">
+                    <label id="fundSourceLabel"><i class="fas fa-tag"></i> Source</label>
+                    <select id="fundSource" required></select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="fundDescription" rows="3" required placeholder="Enter description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-rupee-sign"></i> Amount (₹)</label>
+                    <input type="number" id="fundAmount" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('fundModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="funds.js"></script>
+    <script>
+        if (typeof Auth !== 'undefined' && Auth.requireAuth()) {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+        }
+        document.getElementById('userInfo').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+        document.addEventListener('click', function() {
+            document.getElementById('userDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

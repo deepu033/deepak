@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crowd Management - EventHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link active"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <h1><i class="fas fa-qrcode"></i> QR-Based Crowd Management</h1>
+                    <p>Secure entry system with QR passes and real-time crowd monitoring</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crowd Management Section -->
+    <section class="section">
+        <div class="container">
+            <div class="info-card">
+                <div class="info-item">
+                    <i class="fas fa-qrcode"></i>
+                    <div>
+                        <h3 id="totalPasses">0</h3>
+                        <p>Passes Generated</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <h3 id="totalEntries">0</h3>
+                        <p>Total Entries</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h3 id="activeEvents">0</h3>
+                        <p>Active Events</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="crowd-management-grid">
+                <!-- QR Generation -->
+                <div class="crowd-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-qrcode"></i> Generate QR Pass</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> Select Event</label>
+                            <select id="eventSelectForQR" class="event-selector filter-select">
+                                <option value="">Select Event</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="generateQRPass()">
+                            <i class="fas fa-qrcode"></i> Generate QR Pass
+                        </button>
+                        <div id="qrDisplay" class="qr-display-container"></div>
+                    </div>
+                </div>
+
+                <!-- QR Scanner -->
+                <div class="crowd-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-camera"></i> Scan QR Code</h3>
+                    </div>
+                    <div class="card-content">
+                        <p class="info-text">Scan QR codes to validate entry passes</p>
+                        <button class="btn btn-secondary btn-block" onclick="openScannerModal()">
+                            <i class="fas fa-camera"></i> Open Scanner
+                        </button>
+                        <div class="scanner-info">
+                            <div class="info-box">
+                                <i class="fas fa-info-circle"></i>
+                                <p>In production, this would use your device camera to scan QR codes in real-time.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entry Log -->
+            <div class="entry-log-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Entry Log</h2>
+                    <div class="filter-group">
+                        <select id="entryEventFilter" class="filter-select event-selector" onchange="renderEntryLog()">
+                            <option value="all">All Events</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="entryLog" class="log-container"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QR Scanner Modal -->
+    <div id="scannerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('scannerModal')">&times;</span>
+            <h2><i class="fas fa-camera"></i> QR Code Scanner</h2>
+            <div id="scannerContainer" class="scanner-container">
+                <div class="scanner-placeholder">
+                    <i class="fas fa-qrcode"></i>
+                    <p>Scanner Ready</p>
+                    <p class="scanner-note">In a real implementation, this would use your device camera to scan QR codes.</p>
+                </div>
+                <button class="btn btn-primary" onclick="simulateScan()">
+                    <i class="fas fa-camera"></i> Simulate Scan
+                </button>
+            </div>
+            <p id="scannerStatus" class="scanner-status"></p>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="crowd.js"></script>
+    <script>
+        if (typeof Auth !== 'undefined' && Auth.requireAuth()) {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+        }
+        document.getElementById('userInfo').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+        document.addEventListener('click', function() {
+            document.getElementById('userDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

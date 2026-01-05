@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stall Booking - EventHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link active"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div>
+                    <h1><i class="fas fa-store"></i> Online Stall Booking</h1>
+                    <p>Digital stall booking system for vendors - No paperwork, no delays</p>
+                </div>
+                <button class="btn btn-primary btn-large" onclick="openStallModal()">
+                    <i class="fas fa-plus"></i> Book a Stall
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stalls Section -->
+    <section class="section">
+        <div class="container">
+            <div class="info-card">
+                <div class="info-item">
+                    <i class="fas fa-store"></i>
+                    <div>
+                        <h3 id="totalStallsCount">0</h3>
+                        <p>Total Stalls</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-rupee-sign"></i>
+                    <div>
+                        <h3 id="totalStallRevenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <div>
+                        <h3 id="eventsWithStalls">0</h3>
+                        <p>Events with Stalls</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-controls">
+                <div class="filter-group">
+                    <label>Filter by Event:</label>
+                    <select id="stallEventFilter" class="filter-select event-selector" onchange="renderStalls()">
+                        <option value="all">All Events</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Type:</label>
+                    <select id="stallTypeFilter" class="filter-select" onchange="renderStalls()">
+                        <option value="all">All Types</option>
+                        <option value="food">Food</option>
+                        <option value="retail">Retail</option>
+                        <option value="services">Services</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="stallsGrid" class="stalls-grid"></div>
+        </div>
+    </section>
+
+    <!-- Stall Modal -->
+    <div id="stallModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('stallModal')">&times;</span>
+            <h2><i class="fas fa-store-alt"></i> Book a Stall</h2>
+            <form id="stallForm" onsubmit="bookStall(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Event</label>
+                    <select id="stallEvent" class="event-selector" required></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Vendor Name</label>
+                        <input type="text" id="vendorName" required placeholder="Enter vendor name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Contact</label>
+                        <input type="tel" id="vendorContact" required placeholder="Enter contact number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Stall Type</label>
+                        <select id="stallType" required>
+                            <option value="food">Food</option>
+                            <option value="retail">Retail</option>
+                            <option value="services">Services</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Amount (₹)</label>
+                        <input type="number" id="stallAmount" step="0.01" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('stallModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Book Stall</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="stalls.js"></script>
+    <script>
+        if (typeof Auth !== 'undefined' && Auth.requireAuth()) {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+        }
+        document.getElementById('userInfo').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('show');
+        });
+        document.addEventListener('click', function() {
+            document.getElementById('userDropdown').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

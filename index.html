@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub - College Event Management Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Login Section (shown when not authenticated) -->
+    <div id="loginSection" class="login-page" style="display: none;">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo-large">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h1>EventHub</h1>
+                    </div>
+                    <p>College Event Management Platform</p>
+                </div>
+                
+                <form id="loginForm" class="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Username / Email</label>
+                        <input type="text" id="username" required placeholder="Enter your username or email" autocomplete="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password">
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-large">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    
+                    <div id="loginError" class="error-message"></div>
+                </form>
+                
+                <div class="login-footer">
+                    <p>Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+                    <div class="demo-credentials">
+                        <p><strong>Demo Credentials:</strong></p>
+                        <p>Username: <code>admin</code> | Password: <code>admin123</code></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Register Modal -->
+            <div id="registerModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('registerModal')">&times;</span>
+                    <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+                    <form id="registerForm" onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Full Name</label>
+                            <input type="text" id="regName" required placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" id="regEmail" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Username</label>
+                            <input type="text" id="regUsername" required placeholder="Choose a username">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Password</label>
+                            <input type="password" id="regPassword" required placeholder="Create a password" minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> Role</label>
+                            <select id="regRole" required>
+                                <option value="admin">Admin</option>
+                                <option value="organizer">Event Organizer</option>
+                                <option value="student">Student</option>
+                            </select>
+                        </div>
+                        <div id="registerError" class="error-message"></div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('registerModal')">Cancel</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section (shown when authenticated) -->
+    <div id="dashboardSection" style="display: none;">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>EventHub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="events.html" class="nav-link"><i class="fas fa-calendar-check"></i> Events</a></li>
+                <li><a href="funds.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Funds</a></li>
+                <li><a href="stalls.html" class="nav-link"><i class="fas fa-store"></i> Stalls</a></li>
+                <li><a href="sponsors.html" class="nav-link"><i class="fas fa-handshake"></i> Sponsors</a></li>
+                <li><a href="crowd.html" class="nav-link"><i class="fas fa-users"></i> Crowd</a></li>
+                <li><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+            <div class="user-menu">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span id="dropdownUserName">User</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-envelope"></i>
+                        <span id="dropdownUserEmail">email@example.com</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <i class="fas fa-user-tag"></i>
+                        <span id="dropdownUserRole">Role</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" onclick="Auth.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-dashboard">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Welcome to EventHub</h1>
+            <p>Your Complete College Event Management Solution</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <i class="fas fa-calendar"></i>
+                    <div>
+                        <h3 id="totalEvents">0</h3>
+                        <p>Total Events</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-rupee-sign"></i>
+                    <div>
+                        <h3 id="totalFunds">₹0</h3>
+                        <p>Total Funds</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-store"></i>
+                    <div>
+                        <h3 id="totalStalls">0</h3>
+                        <p>Stalls Booked</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-handshake"></i>
+                    <div>
+                        <h3 id="totalSponsors">0</h3>
+                        <p>Sponsors</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+        <div class="container">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-cards">
+                <a href="events.html" class="action-card">
+                    <div class="action-icon"><i class="fas fa-plus-circle"></i></div>
+                    <h3>Add New Event</h3>
+                    <p>Create and manage college events</p>
+                </a>
+                <a href="funds.html" class="action-card">
+                    <div class="action-icon"><i class="fas fa-money-bill"></i></div>
+                    <h3>Manage Funds</h3>
+                    <p>Track income and expenses</p>
+                </a>
+                <a href="stalls.html" class="action-card">
+                    <div class="action-icon"><i class="fas fa-store-alt"></i></div>
+                    <h3>Book Stall</h3>
+                    <p>Register vendor stalls online</p>
+                </a>
+                <a href="sponsors.html" class="action-card">
+                    <div class="action-icon"><i class="fas fa-user-tie"></i></div>
+                    <h3>Add Sponsor</h3>
+                    <p>Manage sponsor relationships</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Categories -->
+    <section class="quick-actions event-categories">
+        <div class="container">
+            <h2 class="section-title">Event Categories</h2>
+            <div class="action-cards">
+                <a href="events.html?type=hackathon" class="action-card">
+                    <div class="action-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3>Hackathon</h3>
+                    <p>Competitive coding and project-building events.</p>
+                </a>
+                <a href="events.html?type=techfest" class="action-card">
+                    <div class="action-icon"><i class="fas fa-microchip"></i></div>
+                    <h3>Tech Fest</h3>
+                    <p>Workshops, seminars and tech exhibitions.</p>
+                </a>
+                <a href="events.html?type=culturalfest" class="action-card">
+                    <div class="action-icon"><i class="fas fa-music"></i></div>
+                    <h3>Cultural Fest</h3>
+                    <p>Music, dance, drama and cultural showcases.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Overview -->
+    <section class="dashboard-overview">
+        <div class="container">
+            <div class="overview-grid">
+                <!-- Upcoming Events -->
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-week"></i> Upcoming Events</h3>
+                        <a href="events.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div id="upcomingEvents" class="card-content">
+                        <!-- Events will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Financial Summary -->
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Financial Summary</h3>
+                        <a href="funds.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="financialOverviewChart"></canvas>
+                        <div class="financial-stats">
+                            <div class="financial-item">
+                                <span class="label">Income</span>
+                                <span class="value income" id="dashboardIncome">₹0</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="label">Expenses</span>
+                                <span class="value expense" id="dashboardExpenses">₹0</span>
+                            </div>
+                            <div class="financial-item">
+                                <span class="label">Balance</span>
+                                <span class="value" id="dashboardBalance">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    </div>
+                    <div id="recentActivity" class="card-content">
+                        <!-- Activity will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Top Sponsors -->
+                <div class="overview-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-trophy"></i> Top Sponsors</h3>
+                        <a href="sponsors.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div id="topSponsors" class="card-content">
+                        <!-- Sponsors will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Platform Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h3>Event Management</h3>
+                    <p>Comprehensive event planning and scheduling with detailed information about dates, venues, and organizers.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Fund Transparency</h3>
+                    <p>Complete transparency in fund collection and usage with detailed tracking of every transaction.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-store"></i></div>
+                    <h3>Online Stall Booking</h3>
+                    <p>Digital stall booking system that eliminates paperwork and reduces manual errors.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <h3>AI Sponsor Suggestions</h3>
+                    <p>Intelligent recommendations for potential sponsors based on event type and history.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-qrcode"></i></div>
+                    <h3>QR Crowd Management</h3>
+                    <p>Secure entry system with QR passes and real-time crowd monitoring.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Analytics & Reports</h3>
+                    <p>Comprehensive reports and analytics for better decision-making and planning.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="shared.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+        // Function to show dashboard
+        const showDashboard = () => {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            
+            const user = Auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserName').textContent = user.name || user.username;
+                document.getElementById('dropdownUserEmail').textContent = user.email;
+                document.getElementById('dropdownUserRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+            
+            // Toggle user dropdown
+            document.getElementById('userInfo').addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.getElementById('userDropdown').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                document.getElementById('userDropdown').classList.remove('show');
+            });
+            
+            // Initialize dashboard content
+            if (typeof initializeDashboard === 'function') {
+                initializeDashboard();
+            }
+        };
+        
+        // Function to show login
+        const showLogin = () => {
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+        };
+        
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Auth.isAuthenticated()) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        });
+    </script>
+</body>
+</html>
